@@ -1,0 +1,8 @@
+Primary : #f0f0f0
+Secondary : #b1addf
+a39fcd
+
+useEffect( ()=> {
+    const routes = getRoutes()
+    console.log(routes)
+  },[])
