@@ -1,36 +1,33 @@
 import React, { useEffect, useState } from 'react';
-import { IoMdClose} from 'react-icons/io';
+import { IoMdClose } from 'react-icons/io';
 import { IoImageSharp } from 'react-icons/io5';
-import { Link } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { get_category } from "../../store/Reducers/categoryReducer";
+import { get_product,update_product,messageClear } from '../../store/Reducers/productReducer';
+import { PropagateLoader } from "react-spinners";
+import { overrideStyle } from '../../utils/utils';
+import toast from "react-hot-toast";
 
 const EditProduct = () => {
 
-    const categories = [
-        {
-            id: 1,
-            name: 'Sport'
-        },
-        {
-            id: 2,
-            name: 'T-shirt'
-        },
-        {
-            id: 3,
-            name: 'Mobile'
-        },
-        {
-            id: 4,
-            name: 'Computer'
-        },
-        {
-            id: 5,
-            name: 'Watch'
-        },
-        {
-            id: 6,
-            name: 'Pant'
-        },
-    ]
+    const { productId } = useParams()
+
+    const dispatch = useDispatch()
+    const { categories } = useSelector(state => state.category)
+    const { product, loader, successMessage, errorMessage } = useSelector(state => state.product)
+
+    useEffect(() => {
+        dispatch(get_category({
+            searchValue: '',
+            parPage: '',
+            page: ""
+        }))
+    }, [])
+
+    useEffect(() => {
+        dispatch(get_product(productId))
+    }, [productId])
 
     const [state, setState] = useState({
 
@@ -76,22 +73,49 @@ const EditProduct = () => {
         }
     }
 
-    useEffect(()=> {
+    useEffect(() => {
         setState({
-            name: 'Mens T-Shirt',
-            description: 'Utilities for controlling how. . .',
-            discount: '5',
-            price: '255',
-            brand: 'Easy',
-            stock: '100'
+            name: product.name,
+            description: product.description,
+            discount: product.discount,
+            price: product.price,
+            brand: product.brand,
+            stock: product.stock
         })
-        setCategory('T-Shirt')
-        setImageShow([
-            'http://localhost:3000/images/admin.jpg',
-            'http://localhost:3000/images/demo.jpg',
-            'http://localhost:3000/images/seller.png'
-        ])
+        setCategory(product.category)
+        setImageShow(product.images)
+    }, [product])
+
+    useEffect(()=>{
+        if (categories.length > 0) {
+            setAllCategory(categories)
+        }
     },[])
+
+    useEffect(() => {
+        if (successMessage) {
+            toast.success(successMessage)
+            dispatch(messageClear())
+        }
+        if (errorMessage) {
+            toast.error(errorMessage)
+            dispatch(messageClear())
+        }
+    }, [successMessage, errorMessage])
+
+    const update = (e) => {
+        e.preventDefault()
+        const obj = {
+            name: state.name,
+            description: state.description,
+            discount: state.discount,
+            price: state.price,
+            brand: state.brand,
+            stock: state.stock,
+            productId: productId
+        }
+        dispatch(update_product(obj))
+    }
 
     return (
         <div className='px-2 lg:px-7 pt-5 mb-10'>
@@ -103,7 +127,7 @@ const EditProduct = () => {
                 </div>
 
                 <div>
-                    <form>
+                    <form onSubmit={update}>
                         <div className='flex flex-col mb-3 md:flex-row gap-4 w-full text-[#222]'>
 
                             <div className='flex flex-col w-full gap-1'>
@@ -132,7 +156,7 @@ const EditProduct = () => {
                                     <div className='pt-14'></div>
                                     <div className='flex justify-start items-start flex-col h-[300px] overflow-auto'>
                                         {
-                                            allCategory.map((c, i) => <span
+                                            allCategory?.map((c, i) => <span
                                                 className={`px-4 py-2 hover:bg-[#a39fcd] hover:text-white hover:font-semibold hover:shadow-lg w-full cursor-pointer ${category === c.name && 'bg-[#a39fcd] rounded-sm'} `}
                                                 onClick={() => {
                                                     setCateShow(false)
@@ -172,20 +196,24 @@ const EditProduct = () => {
                         </div>
 
                         <div className='grid lg:grid-cols-4 grid-cols-1 md:grid-cols-3 sm:grid-cols-2 sm:gap-4 md:gap-4 gap-3 w-full text-[#222] mb-4'>
-                            
+
                             {
-                                imageShow.map((img,i)=> <div>
+                                imageShow?.map((img, i) => <div>
                                     <label htmlFor={i}>
                                         <img src={img} />
                                     </label>
-                                    <input onChange={(e)=> changeImage(img, e.target.files)} type="file" id={i} className='hidden'/>
+                                    <input onChange={(e) => changeImage(img, e.target.files)} type="file" id={i} className='hidden' />
                                 </div>)
                             }
 
                         </div>
 
                         <div className='flex'>
-                            <button className="bg-[#b1addf] hover:bg-[#b1addf] hover:shadow-lg text-white hover:rounded-sm px-7 py-2 my-2 rounded-md transition-all duration-300 mt-3">Update Product</button>
+                            <button disabled={loader ? true : false} type="submit" className='bg-[#b1addf] w-[250px] hover:bg-[#b1addf] hover:shadow-lg text-white hover:rounded-sm px-7 py-2 my-2 rounded-md transition-all duration-300 mt-3' >
+                                {
+                                    loader ? <PropagateLoader cssOverride={overrideStyle} color='#000' /> : 'Save Changes'
+                                }
+                            </button>
                         </div>
 
                     </form>

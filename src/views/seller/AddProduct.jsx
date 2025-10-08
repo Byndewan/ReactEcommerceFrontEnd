@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { IoMdClose } from 'react-icons/io';
 import { IoImageSharp } from 'react-icons/io5';
-import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
-import { overrideStyle } from '../../utils/utils';
+import { useDispatch, useSelector } from 'react-redux';
 import { get_category } from "../../store/Reducers/categoryReducer";
 import { add_product, messageClear } from "../../store/Reducers/productReducer";
-import toast from "react-hot-toast";
 import { PropagateLoader } from "react-spinners";
+import { overrideStyle } from '../../utils/utils';
+import toast from "react-hot-toast";
 
 const AddProduct = () => {
 
@@ -24,7 +24,6 @@ const AddProduct = () => {
     }, [])
 
     useEffect(() => {
-
         if (successMessage) {
             toast.success(successMessage)
             dispatch(messageClear())
@@ -94,8 +93,6 @@ const AddProduct = () => {
             setImageShow([...imageShow, ...imageUrl])
         }
     }
-    // console.log(images)
-    // console.log(imageShow)
 
     const changeImage = (img, index) => {
         if (img) {
@@ -219,7 +216,7 @@ const AddProduct = () => {
 
                         <div className='grid lg:grid-cols-4 grid-cols-1 md:grid-cols-3 sm:grid-cols-2 sm:gap-4 md:gap-4 gap-3 w-full text-[#222] mb-4'>
                             {
-                                imageShow.map((img, i) => <div className='h-[180px] relative'>
+                                imageShow.map((img, i) => <div className='h-[180px] relative' key={i}>
                                     <label htmlFor={i}>
                                         <img className='w-full h-full rounded-sm' src={img.url} />
                                     </label>
