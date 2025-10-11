@@ -78,7 +78,7 @@ export const product_image_update = createAsyncThunk(
             formData.append('productId', productId)
 
             const {data} = await api.post(`/product-image-update`, formData, {withCredentials: true})
-            console.log(data)
+            // console.log(data)
             return fulfillWithValue(data)
         } catch (error) {
             // console.log(error.response.data)
