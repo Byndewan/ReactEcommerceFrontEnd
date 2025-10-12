@@ -81,7 +81,21 @@ export const seller_register = createAsyncThunk(
             return rejectWithValue(error.response.data)
         }
     }
-)
+) // End Method
+
+export const profile_info_add = createAsyncThunk(
+    'auth/profile_info_add',
+    async(info,{rejectWithValue, fulfillWithValue}) => { 
+        try {
+            const {data} = await api.post('/profile-info-add',info,{withCredentials: true})
+            return fulfillWithValue(data)
+        } catch (error) {
+            // console.log(error.response.data)
+            return rejectWithValue(error.response.data)
+        }
+    }
+) // End Method
+
 
     const returnRole = (token) => {
         if (token) {
@@ -166,10 +180,18 @@ export const authReducer = createSlice({
             state.userInfo = payload.userInfo
         })
             
-        .addCase(profile_image_upload.pending, (state, { payload }) => {
+        .addCase(profile_image_upload.pending, (state) => {
             state.loader = true;
         })
         .addCase(profile_image_upload.fulfilled, (state, { payload }) => {
+            state.loader = false;
+            state.userInfo = payload.userInfo
+            state.successMessage = payload.message
+        })
+        .addCase(profile_info_add.pending, (state) => {
+            state.loader = true;
+        })
+        .addCase(profile_info_add.fulfilled, (state, { payload }) => {
             state.loader = false;
             state.userInfo = payload.userInfo
             state.successMessage = payload.message

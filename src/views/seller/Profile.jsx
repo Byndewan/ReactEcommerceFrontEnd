@@ -1,12 +1,21 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { IoImageSharp } from 'react-icons/io5';
 import { FadeLoader } from 'react-spinners';
 import { FaEdit } from 'react-icons/fa';
 import { useDispatch, useSelector } from 'react-redux';
-import { profile_image_upload, messageClear } from '../../store/Reducers/authReducer'
+import { profile_image_upload, messageClear, profile_info_add } from '../../store/Reducers/authReducer'
 import toast from "react-hot-toast";
+import { PropagateLoader } from "react-spinners";
+import { overrideStyle } from '../../utils/utils';
 
 const Profile = () => {
+
+    const [state, setState] = useState({
+        division: '',
+        district: '',
+        shopName: '',
+        sub_district: ''
+    })
 
     const dispatch = useDispatch();
     const { userInfo, loader, successMessage } = useSelector(state => state.auth);
@@ -19,6 +28,18 @@ const Profile = () => {
             formData.append('image', e.target.files[0])
             dispatch(profile_image_upload(formData))
         }
+    }
+
+    const inputHandle = (e) => {
+        setState({
+            ...state,
+            [e.target.name]: e.target.value
+        })
+    }
+
+    const add = (e) => {
+        e.preventDefault()
+        dispatch(profile_info_add(state))
     }
 
     useEffect(() => {
@@ -118,13 +139,13 @@ const Profile = () => {
                         <div className='mt-6'>
                             {
                                 !userInfo?.shopInfo ? (
-                                    <form className='space-y-4'>
+                                    <form onSubmit={add} className='space-y-4'>
                                         <div className='space-y-1 mt-6'>
                                             <label htmlFor="shop" className='block font-medium text-gray-700'>Shop Name</label>
-                                            <input
+                                            <input value={state.shopName} onChange={inputHandle}
                                                 type="text"
-                                                id='shop'
-                                                name='shop'
+                                                id='shopName'
+                                                name='shopName'
                                                 className='w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500 outline-none transition-all'
                                                 placeholder='Shop Name...'
                                             />
@@ -133,6 +154,7 @@ const Profile = () => {
                                         <div className='space-y-1'>
                                             <label htmlFor="division" className='block font-medium text-gray-700'>Division Name</label>
                                             <input
+                                                value={state.division} onChange={inputHandle}
                                                 type="text"
                                                 id='division'
                                                 name='division'
@@ -144,6 +166,7 @@ const Profile = () => {
                                         <div className='space-y-1'>
                                             <label htmlFor="district" className='block font-medium text-gray-700'>District Name</label>
                                             <input
+                                                value={state.district} onChange={inputHandle}
                                                 type="text"
                                                 id='district'
                                                 name='district'
@@ -153,18 +176,21 @@ const Profile = () => {
                                         </div>
 
                                         <div className='space-y-1'>
-                                            <label htmlFor="subdis" className='block font-medium text-gray-700'>Sub District Name</label>
+                                            <label htmlFor="sub_district" className='block font-medium text-gray-700'>Sub District Name</label>
                                             <input
+                                                value={state.sub_district} onChange={inputHandle}
                                                 type="text"
-                                                id='subdis'
-                                                name='subdis'
+                                                id='sub_district'
+                                                name='sub_district'
                                                 className='w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500 outline-none transition-all'
                                                 placeholder='Sub District Name...'
                                             />
                                         </div>
 
-                                        <button className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-lg transition-colors shadow-sm hover:shadow-md mt-4">
-                                            Save Changes
+                                        <button disabled={loader ? true : false} type="submit" className='bg-[#b1addf] w-[200px] hover:bg-[#b1addf] hover:shadow-lg text-white hover:rounded-sm px-7 py-2 my-2 rounded-md transition-all duration-300 mt-3' >
+                                            {
+                                                loader ? <PropagateLoader cssOverride={overrideStyle} color='#000' /> : 'Save Changes'
+                                            }
                                         </button>
                                     </form>
                                 ) : (
@@ -176,22 +202,22 @@ const Profile = () => {
                                         <div className='space-y-3 text-gray-700'>
                                             <div className='flex justify-between mt-6'>
                                                 <span className='font-medium text-gray-600'>Shop Name:</span>
-                                                <span>Easy Shop</span>
+                                                <span>{userInfo.shopInfo?.shopName}</span>
                                             </div>
 
                                             <div className='flex justify-between'>
                                                 <span className='font-medium text-gray-600'>Division:</span>
-                                                <span>Bandung</span>
+                                                <span>{userInfo.shopInfo?.division}</span>
                                             </div>
 
                                             <div className='flex justify-between'>
                                                 <span className='font-medium text-gray-600'>District:</span>
-                                                <span>Cimahi</span>
+                                                <span>{userInfo.shopInfo?.district}</span>
                                             </div>
 
                                             <div className='flex justify-between'>
                                                 <span className='font-medium text-gray-600'>Sub District:</span>
-                                                <span>Cihanjuang</span>
+                                                <span>{userInfo.shopInfo?.sub_district}</span>
                                             </div>
                                         </div>
                                     </div>

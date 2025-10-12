@@ -1,15 +1,29 @@
-import React, { useState } from "react";
+import React, { useEffect,useState } from "react";
 import { Link } from "react-router-dom";
 import Pagination from "../Pagination";
 import { FaEdit, FaTrash } from "react-icons/fa";
 import { IoEyeSharp } from "react-icons/io5";
+import { useDispatch, useSelector } from "react-redux";
+import { get_seller_request } from "../../store/Reducers/sellerReducer";
+import Search from "../component/Search";
 
 const SellerRequest = () => {
+
+    const dispatch = useDispatch();
+    const { sellers,totalSeller } = useSelector((state) => state.seller)
 
     const [currentPage, setCurrentPage] = useState(1);
     const [searchValue, setSearchValue] = useState("");
     const [parPage, setParPage] = useState(5);
     const [show, setShow] = useState(false);
+
+    useEffect(() => {
+        dispatch(get_seller_request({
+             parPage,
+             searchValue,
+             page: currentPage
+        }))
+    }, [parPage, searchValue, currentPage])
 
     return (
         <div className='px-2 lg:px-7 pt-5'>
@@ -18,22 +32,7 @@ const SellerRequest = () => {
 
             <div className="w-full p-4 bg-[#f0f0f0] rounded-md">
 
-                <div className="flex justify-between items-center">
-                    <select
-                        onChange={(e) => setParPage(parseInt(e.target.value))}
-                        className="px-4 py-2 hover:border-[#000] outline-none text-[#222] bg-[#fff] rounded-md">
-                        <option value="5">5</option>
-                        <option value="10">10</option>
-                        <option value="25">25</option>
-                        <option value="50">50</option>
-                        <option value="100">100</option>
-                    </select>
-                    <input
-                        className="px-4 py-2 focus:border-gray-950 outline-none bg-[#fff] rounded-md text-[#222]"
-                        type="search"
-                        placeholder="Search . . ."
-                    />
-                </div>
+                <Search setParPage={setParPage} setSearchValue={setSearchValue} searchValue={searchValue} />
 
                 <div className='relative overflow-x-auto'>
                     <table className='w-full text-sm text-left text-[#222]'>
@@ -50,17 +49,17 @@ const SellerRequest = () => {
                         <tbody>
 
                             {
-                                [1, 2, 3, 4, 5].map((d, i) =>
+                                sellers.map((d, i) =>
                                     <tr className="border-b border-gray-300">
-                                        <td scope='row' className='py-2.5 px-4 font-medium whitespace-nowrap'>{d}</td>
-                                        <td scope='row' className='py-2.5 px-4 font-medium whitespace-nowrap'>A Tarya Cahyadi</td>
-                                        <td scope='row' className='py-2.5 px-4 font-medium whitespace-nowrap'>asep@gmail.com</td>
-                                        <td scope='row' className='py-2.5 px-4 font-medium whitespace-nowrap'>Inactive</td>
-                                        <td scope='row' className='py-2.5 px-4 font-medium whitespace-nowrap'>Pending</td>
+                                        <td scope='row' className='py-2.5 px-4 font-medium whitespace-nowrap'>{i+1}</td>
+                                        <td scope='row' className='py-2.5 px-4 font-medium whitespace-nowrap'>{d.name}</td>
+                                        <td scope='row' className='py-2.5 px-4 font-medium whitespace-nowrap'>{d.email}</td>
+                                        <td scope='row' className='py-2.5 px-4 font-medium whitespace-nowrap'>{d.payment}</td>
+                                        <td scope='row' className='py-2.5 px-4 font-medium whitespace-nowrap'>{d.status}</td>
                                         <td scope='row' className='py-2.5 px-4 font-medium whitespace-nowrap'>
 
                                             <div className="flex justify-start items-center gap-4">
-                                                <Link to='/admin/dashboard/seller/details/1' className='hover:text-[#b1addf] transition-all duration-300 flex items-center font-bold'> <IoEyeSharp className='mr-1' /> View </Link>
+                                                <Link to={`/admin/dashboard/seller/details/${d._id}`} className='hover:text-[#b1addf] transition-all duration-300 flex items-center font-bold'> <IoEyeSharp className='mr-1' /> View </Link>
                                             </div>
 
                                         </td>
